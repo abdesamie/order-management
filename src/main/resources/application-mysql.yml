@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/performance_lab?useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:perflab}
+    password: ${DB_PASSWORD:perflab}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: always
+      platform: mysql
