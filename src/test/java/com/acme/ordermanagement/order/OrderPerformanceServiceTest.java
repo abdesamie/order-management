@@ -1,4 +1,4 @@
-package dev.janpurba.perflab.order;
+package com.acme.ordermanagement.order;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

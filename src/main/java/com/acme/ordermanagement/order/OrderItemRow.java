@@ -1,4 +1,4 @@
-package dev.janpurba.perflab.order;
+package com.acme.ordermanagement.order;
 
 record OrderItemRow(long productId, int quantity) {
 }

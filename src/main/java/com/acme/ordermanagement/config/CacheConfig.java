@@ -1,4 +1,4 @@
-package dev.janpurba.perflab.config;
+package com.acme.ordermanagement.config;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
 import java.time.Duration;

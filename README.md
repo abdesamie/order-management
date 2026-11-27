@@ -92,6 +92,36 @@ python3 scripts/benchmark.py --iterations 20
 
 The benchmark measures baseline, optimized with a cold cache, and optimized with a warm cache. It reports client-side average, P50, P95, average database queries, and cache status.
 
+## Concurrent Load Without JMeter
+
+If you do not want to install and configure JMeter, use the stdlib-only load generator. Each worker keeps one HTTP/1.1 connection alive across its loop (JMeter `use_keepalive=true`), so latency reflects the application rather than Python connection setup. It reports p50/p95/**p99**, an **error/timeout count**, and the `databaseQueries` value returned by the API.
+
+Defaults mirror the supplied JMeter plan (`users=50`, `rampup=10`, `loops=20`, `response_timeout=30`):
+
+```bash
+python3 scripts/concurrent_benchmark.py --base-url http://localhost:8081
+```
+
+With a 10-second ramp, H2 absorbs the load and the p99 gap is small. To expose the N+1 penalty on H2, remove the ramp so all 50 workers fire together:
+
+```bash
+python3 scripts/concurrent_benchmark.py \
+  --base-url http://localhost:8081 \
+  --users 50 --iterations 5 --rampup 0 --timeout 5
+```
+
+Observed on H2 with that burst: baseline **p99 ≈ 226 ms at 121 queries**, optimized warm **p99 ≈ 38 ms at 0 queries**. Timed-out requests are counted as `ERROR` and included in p99 as `timeout × 1000` ms, so a true stall is visible instead of being hidden.
+
+It prints three scenarios:
+
+| Scenario | Meaning |
+|---|---|
+| `baseline-concurrent` | N+1 implementation under concurrent load |
+| `optimized-cold` | DTO projection with the cache cleared before every request (1 query) |
+| `optimized-concurrent-warm` | Same concurrent load after the cache is warm (0 queries) |
+
+Use p99, `errors`, and `avg_database_queries` for the before/after comparison. The JDK Flight Recorder / VisualVM profiler can be attached to the same process while this script runs to confirm that the baseline thread samples are dominated by `OrderQueryRepository.findBaseline` and `JdbcTemplate` lookups.
+
 ## Run with MySQL
 
 ```bash

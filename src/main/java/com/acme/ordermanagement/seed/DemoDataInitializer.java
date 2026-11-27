@@ -1,4 +1,4 @@
-package dev.janpurba.perflab.seed;
+package com.acme.ordermanagement.seed;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;

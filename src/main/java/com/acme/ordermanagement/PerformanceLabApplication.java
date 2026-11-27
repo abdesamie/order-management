@@ -1,4 +1,4 @@
-package dev.janpurba.perflab;
+package com.acme.ordermanagement;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

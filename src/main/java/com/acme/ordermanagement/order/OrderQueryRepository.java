@@ -1,4 +1,4 @@
-package dev.janpurba.perflab.order;
+package com.acme.ordermanagement.order;
 
 import java.math.BigDecimal;
 import java.sql.ResultSet;

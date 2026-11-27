@@ -1,6 +1,6 @@
-package dev.janpurba.perflab.order;
+package com.acme.ordermanagement.order;
 
-import dev.janpurba.perflab.config.CacheConfig;
+import com.acme.ordermanagement.config.CacheConfig;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import java.util.Locale;

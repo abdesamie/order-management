@@ -1,4 +1,4 @@
-package dev.janpurba.perflab.order;
+package com.acme.ordermanagement.order;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
