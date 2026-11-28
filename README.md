@@ -60,30 +60,30 @@ Each response reports:
 
 ## Load Testing with JMeter
 
-Open the supplied `orders.jmx` plan in JMeter. It is configured for 500 users, a 0-second ramp-up, and 50 loops against `/api/v1/orders/baseline`.
+Open the supplied `Concurrent Order Requests.jmx` plan in JMeter. It is configured for 500 users, a 0-second ramp-up, and 50 loops against `/api/v1/orders/baseline`.
 
-Before running, correct the response assertion:
+Before running, enable the response assertion:
 
 - Field: `Assertion.response_code`
 - Value: `200`
 
-A successful HTTP 200 response message is `OK`, not `200`, so the default assertion would create false failures.
+The assertion is already present but disabled. Do not switch it to `Assertion.response_message`, because a successful HTTP 200 response message is `OK`, not `200`.
 
-Add an **Aggregate Report** listener so the run shows sample count, errors, average, and p99 latency. Run the plan headless with separate result files:
+Use the built-in **Summary Report** listener so the run shows sample count, errors, average, and p99 latency. Run the plan headless with separate result files:
 
 ```bash
-jmeter -n -t orders.jmx -Jusers=500 -Jrampup=0 -Jloops=50 \
+jmeter -n -t "Concurrent Order Requests.jmx" -Jusers=500 -Jrampup=0 -Jloops=50 \
   -Jport=8080 -Jpath=/api/v1/orders/baseline -l results-before.jtl
 ```
 
 After rewriting `findBaseline`, run the same plan again:
 
 ```bash
-jmeter -n -t orders.jmx -Jusers=500 -Jrampup=0 -Jloops=50 \
+jmeter -n -t "Concurrent Order Requests.jmx" -Jusers=500 -Jrampup=0 -Jloops=50 \
   -Jport=8080 -Jpath=/api/v1/orders/baseline -l results-after.jtl
 ```
 
-Open both `.jtl` files in JMeter's Aggregate Report and compare the p99 values. Use `curl` before and after the change to confirm that `databaseQueries` drops from 121 to 1. VisualVM can be attached to the running process during a load run to confirm that samples are dominated by `OrderQueryRepository.findBaseline` and `JdbcTemplate` lookups. The only load generator used in the recorded workflow is JMeter; no Python script is needed.
+Open both `.jtl` files in JMeter's Summary Report and compare the p99 values. Use `curl` before and after the change to confirm that `databaseQueries` drops from 121 to 1. VisualVM can be attached to the running process during a load run to confirm that samples are dominated by `OrderQueryRepository.findBaseline` and `JdbcTemplate` lookups. The only load generator used in the recorded workflow is JMeter; no Python script is needed.
 
 ## Observability
 
