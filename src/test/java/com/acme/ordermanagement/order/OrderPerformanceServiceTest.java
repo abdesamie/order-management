@@ -16,10 +16,10 @@ class OrderPerformanceServiceTest {
     private OrderPerformanceService service;
 
     @Test
-    void baselineUsesOneQueryAndReturnsRequestedOrders() {
+    void baselineReportsNPlusOneQueriesAndReturnsRequestedOrders() {
         PerformanceResponse response = service.baseline(1, 5);
 
-        assertThat(response.databaseQueries()).isEqualTo(1);
+        assertThat(response.databaseQueries()).isEqualTo(31);
         assertThat(response.orders()).hasSize(5);
         assertThat(response.orders()).allSatisfy(order -> assertThat(order.customerId()).isEqualTo(1L));
         assertThat(response.orders()).isSortedAccordingTo(
@@ -30,7 +30,7 @@ class OrderPerformanceServiceTest {
     void baselineHonorsTheRequestedLimitAndCustomer() {
         PerformanceResponse response = service.baseline(2, 2);
 
-        assertThat(response.databaseQueries()).isEqualTo(1);
+        assertThat(response.databaseQueries()).isEqualTo(15);
         assertThat(response.orders()).hasSize(2);
         assertThat(response.orders()).allSatisfy(order -> assertThat(order.customerId()).isEqualTo(2L));
     }

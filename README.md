@@ -1,14 +1,13 @@
 # Order Management Service
 
-A Spring Boot service with a single order-summary endpoint. The endpoint starts with a deliberate N+1 query implementation; the investigation rewrites that same method in place with a single-query DTO projection.
+A Spring Boot order-management service with a single baseline endpoint. This repository is the **starting state** for the investigation: `OrderQueryRepository.findBaseline` deliberately uses an N+1 query pattern. The in-place DTO-projection fix will be applied during the recorded workflow.
 
 ## What This Demonstrates
 
 - Detecting an N+1 query pattern in a Spring JDBC repository
-- Replacing application-side aggregation with one set-based SQL query
-- Keeping the API contract unchanged while changing the data-access method
 - Measuring query counts from the API response and p99 latency under concurrent load
-- Verifying correctness with Spring Boot integration tests
+- Identifying the hot method with a CPU sampler
+- Rewriting the existing method in place without adding another endpoint or a cache
 
 ## Request Flow
 
@@ -20,27 +19,25 @@ flowchart LR
     R --> DB[(H2 database)]
 ```
 
-There is only one endpoint. No cache and no separate "optimized" endpoint are present.
+There is only one endpoint. No cache and no second endpoint are present.
 
-## Strategies
+## Current Behavior
 
-| Version of `findBaseline` | Database behavior | Queries for 20 orders |
+| Method | Database behavior | Queries for 20 orders |
 |---|---|---:|
-| Before fix | Full order scan, then customer, item, and product lookups | 121 |
-| After fix | One joined, aggregated SQL query mapped to DTOs | 1 |
+| `findBaseline` | Full order scan, then customer, item, and product lookups per order | 121 |
 
 The response reports `databaseQueries` and `durationMs` so query count is the primary signal and p99 latency is the user-visible confirmation.
 
-## Measured Snapshot
+## Measured Starting Snapshot
 
 Local development run on Apple Silicon with Java 17, H2, 5,000 orders, 20 returned orders, and 50 concurrent workers with a zero-second ramp:
 
-| Version | Requests | Errors | p99 | Average database queries |
+| Scenario | Requests | Errors | p99 | Average database queries |
 |---|---:|---:|---:|---:|
-| Before fix (N+1) | 250 | 0 | 225.982 ms | 121 |
-| After fix (DTO projection) | 250 | 0 | 45.098 ms | 1 |
+| Initial N+1 `findBaseline` | 250 | 0 | 225.982 ms | 121 |
 
-These numbers are a reproducible local snapshot, not a production capacity claim. The query-count reduction is the primary result; production validation would require the target database, production-like data distribution, concurrency, and query-plan inspection.
+This is a reproducible local snapshot, not a production capacity claim.
 
 ## Run Locally
 
@@ -64,13 +61,11 @@ Each response reports:
 {
   "customerId": 1,
   "limit": 20,
-  "databaseQueries": 1,
-  "durationMs": 12.34,
+  "databaseQueries": 121,
+  "durationMs": 226.0,
   "orders": []
 }
 ```
-
-`databaseQueries` is 121 before the in-place fix and 1 after it.
 
 ## Run the Benchmarks
 
@@ -94,7 +89,7 @@ python3 scripts/concurrent_benchmark.py \
   --users 50 --iterations 5 --rampup 0 --timeout 5
 ```
 
-Run the same command before and after rewriting `findBaseline`. The script reports p50/p95/**p99**, an **error/timeout count**, and the `databaseQueries` value returned by the API. Timed-out requests are counted as `ERROR` and included in p99 as `timeout × 1000` ms, so a true stall is visible instead of being hidden. VisualVM can be attached to the same process while this script runs to confirm that pre-fix samples are dominated by `OrderQueryRepository.findBaseline` and `JdbcTemplate` lookups.
+The script reports p50/p95/**p99**, an **error/timeout count**, and the `databaseQueries` value returned by the API. Timed-out requests are counted as `ERROR` and included in p99 as `timeout × 1000` ms, so a true stall is visible instead of being hidden. VisualVM can be attached to the same process while this script runs to confirm that samples are dominated by `OrderQueryRepository.findBaseline` and `JdbcTemplate` lookups.
 
 ## Observability
 
@@ -112,15 +107,16 @@ Useful endpoints:
 ./mvnw verify
 ```
 
-The tests prove that:
+The tests prove that the starting implementation:
 
-- `findBaseline` executes exactly one database query after the in-place fix.
-- The endpoint returns the requested customer's orders in descending creation time.
-- The endpoint honors the requested limit.
+- Uses 31 database queries for five orders with the reduced test dataset.
+- Uses 15 database queries for two orders.
+- Returns the requested customer's orders in descending creation time.
+- Honors the requested limit.
 
 ## Production Notes
 
-This service isolates one data-access technique for review. A production implementation should additionally enforce API authentication and authorization, load test with production-like data distribution, inspect query plans on the target database, and set service-level objectives before rollout.
+This service isolates one data-access issue for review. A production implementation should additionally enforce API authentication and authorization, load test with production-like data distribution, inspect query plans on the target database, and set service-level objectives before rollout.
 
 ## License
 
