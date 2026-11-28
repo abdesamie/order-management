@@ -36,7 +36,7 @@ management:
 info:
   app:
     name: ${spring.application.name}
-    description: Order management service with query-count and cache instrumentation
+    description: Order management service with query-count instrumentation
 
 app:
   seed:
