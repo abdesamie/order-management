@@ -5,8 +5,9 @@ A Spring Boot order-management service with a single baseline endpoint. This rep
 ## What This Demonstrates
 
 - Detecting an N+1 query pattern in a Spring JDBC repository
-- Measuring query counts from the API response and p99 latency under concurrent load
-- Identifying the hot method with a CPU sampler
+- Measuring query counts from the API response with `curl`
+- Measuring concurrency and p99 latency with the supplied JMeter plan
+- Identifying the hot method with VisualVM
 - Rewriting the existing method in place without adding another endpoint or a cache
 
 ## Request Flow
@@ -27,17 +28,7 @@ There is only one endpoint. No cache and no second endpoint are present.
 |---|---|---:|
 | `findBaseline` | Full order scan, then customer, item, and product lookups per order | 121 |
 
-The response reports `databaseQueries` and `durationMs` so query count is the primary signal and p99 latency is the user-visible confirmation.
-
-## Measured Starting Snapshot
-
-Local development run on Apple Silicon with Java 17, H2, 5,000 orders, 20 returned orders, and 50 concurrent workers with a zero-second ramp:
-
-| Scenario | Requests | Errors | p99 | Average database queries |
-|---|---:|---:|---:|---:|
-| Initial N+1 `findBaseline` | 250 | 0 | 225.982 ms | 121 |
-
-This is a reproducible local snapshot, not a production capacity claim.
+The response reports `databaseQueries` and `durationMs`, so query count is the primary signal and p99 latency is the user-visible confirmation.
 
 ## Run Locally
 
@@ -49,7 +40,7 @@ Requirements: Java 17 or newer. H2 is used by default, so Docker is not required
 
 The application creates deterministic demo data containing 100 customers, 1,000 products, 5,000 orders, and approximately 25,000 order items.
 
-Call the only endpoint:
+Call the only endpoint with `curl`:
 
 ```bash
 curl 'http://localhost:8080/api/v1/orders/baseline?customerId=1&limit=20'
@@ -67,29 +58,32 @@ Each response reports:
 }
 ```
 
-## Run the Benchmarks
+## Load Testing with JMeter
 
-Sequential smoke benchmark:
+Open the supplied `orders.jmx` plan in JMeter. It is configured for 50 users, a 10-second ramp-up, and 20 loops against `/api/v1/orders/baseline`.
 
-```bash
-python3 scripts/benchmark.py
-```
+Before running, correct the response assertion:
 
-Concurrent benchmark mirroring the supplied JMeter plan (`users=50`, `rampup=10`, `iterations=20`, `response_timeout=30`):
+- Field: `Assertion.response_code`
+- Value: `200`
 
-```bash
-python3 scripts/concurrent_benchmark.py --base-url http://localhost:8080
-```
+A successful HTTP 200 response message is `OK`, not `200`, so the default assertion would create false failures.
 
-With a 10-second ramp, H2 absorbs the load. To expose the N+1 penalty, remove the ramp so all 50 workers fire together:
+Add an **Aggregate Report** listener so the run shows sample count, errors, average, and p99 latency. Run the plan headless with separate result files:
 
 ```bash
-python3 scripts/concurrent_benchmark.py \
-  --base-url http://localhost:8080 \
-  --users 50 --iterations 5 --rampup 0 --timeout 5
+jmeter -n -t orders.jmx -Jusers=50 -Jrampup=10 -Jloops=20 \
+  -Jport=8080 -Jpath=/api/v1/orders/baseline -l results-before.jtl
 ```
 
-The script reports p50/p95/**p99**, an **error/timeout count**, and the `databaseQueries` value returned by the API. Timed-out requests are counted as `ERROR` and included in p99 as `timeout × 1000` ms, so a true stall is visible instead of being hidden. VisualVM can be attached to the same process while this script runs to confirm that samples are dominated by `OrderQueryRepository.findBaseline` and `JdbcTemplate` lookups.
+After rewriting `findBaseline`, run the same plan again:
+
+```bash
+jmeter -n -t orders.jmx -Jusers=50 -Jrampup=10 -Jloops=20 \
+  -Jport=8080 -Jpath=/api/v1/orders/baseline -l results-after.jtl
+```
+
+Open both `.jtl` files in JMeter's Aggregate Report and compare the p99 values. Use `curl` before and after the change to confirm that `databaseQueries` drops from 121 to 1. VisualVM can be attached to the running process during a load run to confirm that samples are dominated by `OrderQueryRepository.findBaseline` and `JdbcTemplate` lookups. The only load generator used in the recorded workflow is JMeter; no Python script is needed.
 
 ## Observability
 
@@ -103,16 +97,20 @@ Useful endpoints:
 
 ## Verification
 
-```bash
-./mvnw verify
-```
+Run the tests from IntelliJ (or locally with `./mvnw verify`).
 
-The tests prove that the starting implementation:
+The checked-in tests document the starting implementation:
 
 - Uses 31 database queries for five orders with the reduced test dataset.
 - Uses 15 database queries for two orders.
 - Returns the requested customer's orders in descending creation time.
 - Honors the requested limit.
+
+After the in-place rewrite of `findBaseline`, change both query-count assertions to `1` and re-run the tests. The correctness assertions stay unchanged:
+
+```java
+assertThat(response.databaseQueries()).isEqualTo(1);
+```
 
 ## Production Notes
 
