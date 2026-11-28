@@ -83,7 +83,7 @@ jmeter -n -t "Concurrent Order Requests.jmx" -Jusers=500 -Jrampup=0 -Jloops=50 \
   -Jport=8080 -Jpath=/api/v1/orders/baseline -l results-after.jtl
 ```
 
-Open both `.jtl` files in JMeter's Summary Report and compare the p99 values. Use `curl` before and after the change to confirm that `databaseQueries` drops from 121 to 1. VisualVM can be attached to the running process during a load run to confirm that samples are dominated by `OrderQueryRepository.findBaseline` and `JdbcTemplate` lookups. The only load generator used in the recorded workflow is JMeter; no Python script is needed.
+Open both `.jtl` files in JMeter's Summary Report and compare the p99 values. Use `curl` before and after the change to confirm that `databaseQueries` drops from 121 to 1. Attach VisualVM before starting the load run to show the idle application, then keep CPU sampling active during JMeter execution to confirm that samples are dominated by `OrderQueryRepository.findBaseline` and `JdbcTemplate` lookups. The only load generator used in the recorded workflow is JMeter; no Python script is needed.
 
 ## Observability
 
