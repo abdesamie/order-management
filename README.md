@@ -60,7 +60,7 @@ Each response reports:
 
 ## Load Testing with JMeter
 
-Open the supplied `orders.jmx` plan in JMeter. It is configured for 50 users, a 10-second ramp-up, and 20 loops against `/api/v1/orders/baseline`.
+Open the supplied `orders.jmx` plan in JMeter. It is configured for 500 users, a 0-second ramp-up, and 50 loops against `/api/v1/orders/baseline`.
 
 Before running, correct the response assertion:
 
@@ -72,14 +72,14 @@ A successful HTTP 200 response message is `OK`, not `200`, so the default assert
 Add an **Aggregate Report** listener so the run shows sample count, errors, average, and p99 latency. Run the plan headless with separate result files:
 
 ```bash
-jmeter -n -t orders.jmx -Jusers=50 -Jrampup=10 -Jloops=20 \
+jmeter -n -t orders.jmx -Jusers=500 -Jrampup=0 -Jloops=50 \
   -Jport=8080 -Jpath=/api/v1/orders/baseline -l results-before.jtl
 ```
 
 After rewriting `findBaseline`, run the same plan again:
 
 ```bash
-jmeter -n -t orders.jmx -Jusers=50 -Jrampup=10 -Jloops=20 \
+jmeter -n -t orders.jmx -Jusers=500 -Jrampup=0 -Jloops=50 \
   -Jport=8080 -Jpath=/api/v1/orders/baseline -l results-after.jtl
 ```
 
