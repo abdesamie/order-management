@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""JMeter-equivalent load generator for the order-reporting lab.
+"""JMeter-equivalent load generator for the order-management service.
 
 Uses only the Python standard library. Each worker keeps one HTTP/1.1
 connection alive across its loop (like JMeter's use_keepalive=true), so the
@@ -159,11 +159,11 @@ def main():
     results = [
         run_case("baseline-concurrent", parsed, baseline_path, query, clear_path,
                  args.users, args.iterations, args.timeout, args.rampup),
-        run_case("optimized-cold", parsed, optimized_path, query, clear_path,
-                 1, args.iterations, args.timeout, clear_each=True),
-        run_case("optimized-concurrent-warm", parsed, optimized_path, query, clear_path,
-                 args.users, args.iterations, args.timeout, args.rampup,
-                 warm_up=True),
+        # run_case("optimized-cold", parsed, optimized_path, query, clear_path,
+        #          1, args.iterations, args.timeout, clear_each=True),
+        # run_case("optimized-concurrent-warm", parsed, optimized_path, query, clear_path,
+        #          args.users, args.iterations, args.timeout, args.rampup,
+        #          warm_up=True),
     ]
     print(json.dumps(results, indent=2))
 

@@ -60,14 +60,14 @@ public class OrderPerformanceService {
         QueryResult result = operation.run();
         long durationNanos = System.nanoTime() - start;
 
-        Timer.builder("lab.order.summary")
+        Timer.builder("ordermanagement.order.summary")
                 .description("Order summary execution time by implementation strategy")
                 .tag("strategy", strategy)
                 .tag("cache", cacheStatus.toLowerCase(Locale.ROOT))
                 .register(meterRegistry)
                 .record(durationNanos, TimeUnit.NANOSECONDS);
 
-        meterRegistry.counter("lab.database.queries", "strategy", strategy)
+        meterRegistry.counter("ordermanagement.database.queries", "strategy", strategy)
                 .increment(result.databaseQueries());
 
         return new PerformanceResponse(

@@ -27,8 +27,8 @@ class DemoDataInitializer implements ApplicationRunner {
 
     DemoDataInitializer(
             JdbcTemplate jdbcTemplate,
-            @Value("${lab.seed.orders:5000}") int orderCount,
-            @Value("${lab.seed.enabled:true}") boolean enabled) {
+            @Value("${app.seed.orders:5000}") int orderCount,
+            @Value("${app.seed.enabled:true}") boolean enabled) {
         this.jdbcTemplate = jdbcTemplate;
         this.orderCount = orderCount;
         this.enabled = enabled;

@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/performance_lab?useSSL=false&allowPublicKeyRetrieval=true}
-    username: ${DB_USERNAME:perflab}
-    password: ${DB_PASSWORD:perflab}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/order_management?useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:ordermanagement}
+    password: ${DB_PASSWORD:ordermanagement}
     driver-class-name: com.mysql.cj.jdbc.Driver
   sql:
     init:

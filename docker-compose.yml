@@ -2,9 +2,9 @@ services:
   mysql:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: performance_lab
-      MYSQL_USER: perflab
-      MYSQL_PASSWORD: perflab
+      MYSQL_DATABASE: order_management
+      MYSQL_USER: ordermanagement
+      MYSQL_PASSWORD: ordermanagement
       MYSQL_ROOT_PASSWORD: root
     ports:
       - "3306:3306"

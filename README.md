@@ -1,6 +1,6 @@
-# Spring Boot Performance Lab
+# Order Management Service
 
-A reproducible backend performance case study that compares an intentionally inefficient order-summary implementation with an optimized SQL and caching strategy.
+A Spring Boot order-management service that compares an intentionally inefficient order-summary implementation with an optimized SQL and caching strategy.
 
 The two endpoints return the same business result. The difference is how much work they ask the database to perform.
 
@@ -137,8 +137,8 @@ Useful endpoints:
 
 - Health: `GET /actuator/health`
 - Metric catalog: `GET /actuator/metrics`
-- Custom timer: `GET /actuator/metrics/lab.order.summary`
-- Query counter: `GET /actuator/metrics/lab.database.queries`
+- Custom timer: `GET /actuator/metrics/ordermanagement.order.summary`
+- Query counter: `GET /actuator/metrics/ordermanagement.database.queries`
 - Prometheus scrape: `GET /actuator/prometheus`
 
 The custom timer is tagged by strategy and cache status. Spring Boot also exports HTTP server, HikariCP, JVM, process, and Caffeine cache metrics.

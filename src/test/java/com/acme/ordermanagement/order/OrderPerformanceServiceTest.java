@@ -9,7 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
 
 @SpringBootTest
-@TestPropertySource(properties = "lab.seed.orders=500")
+@TestPropertySource(properties = "app.seed.orders=500")
 class OrderPerformanceServiceTest {
 
     @Autowired

@@ -1,8 +1,8 @@
 spring:
   application:
-    name: spring-boot-performance-lab
+    name: order-management-service
   datasource:
-    url: jdbc:h2:mem:performance-lab;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:order_management;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     username: sa
     password:
     driver-class-name: org.h2.Driver
@@ -36,9 +36,9 @@ management:
 info:
   app:
     name: ${spring.application.name}
-    description: Reproducible query and caching performance lab
+    description: Order management service with query-count and cache instrumentation
 
-lab:
+app:
   seed:
     enabled: true
     orders: 5000
